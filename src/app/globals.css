@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Palette
+   Light is a cool near-white; dark is a deep harbour navy rather than pure
+   black so the elevated cards still read as surfaces. Every token is indirected
+   through a raw variable so `.dark` can swap the whole theme in one place.
+--------------------------------------------------------------------------- */
+
+:root {
+  --raw-bg: oklch(98.4% 0.003 250);
+  --raw-surface: oklch(100% 0 0);
+  --raw-surface-2: oklch(96.6% 0.004 250);
+  --raw-surface-3: oklch(93.5% 0.006 250);
+  --raw-border: oklch(90.5% 0.007 250);
+  --raw-border-strong: oklch(84% 0.01 250);
+  --raw-text: oklch(21% 0.02 255);
+  --raw-text-muted: oklch(50.5% 0.016 255);
+  --raw-text-faint: oklch(63% 0.014 255);
+
+  --raw-brand: oklch(56% 0.204 258);
+  --raw-brand-hover: oklch(50% 0.204 258);
+  --raw-brand-soft: oklch(95.5% 0.028 258);
+  --raw-brand-fg: oklch(100% 0 0);
+
+  --raw-accent: oklch(64% 0.204 32);
+  --raw-accent-soft: oklch(95.5% 0.03 32);
+
+  --raw-success: oklch(60% 0.16 155);
+  --raw-success-soft: oklch(95.5% 0.04 155);
+  --raw-warning: oklch(72% 0.16 75);
+  --raw-warning-soft: oklch(96% 0.05 85);
+  --raw-danger: oklch(58% 0.2 25);
+
+  --raw-shadow: 220 40% 12%;
+}
+
+.dark {
+  --raw-bg: oklch(17.5% 0.019 258);
+  --raw-surface: oklch(21.5% 0.021 258);
+  --raw-surface-2: oklch(25% 0.023 258);
+  --raw-surface-3: oklch(29% 0.025 258);
+  --raw-border: oklch(30.5% 0.022 258);
+  --raw-border-strong: oklch(38% 0.026 258);
+  --raw-text: oklch(96% 0.006 250);
+  --raw-text-muted: oklch(72% 0.017 255);
+  --raw-text-faint: oklch(58% 0.018 255);
+
+  --raw-brand: oklch(69% 0.166 254);
+  --raw-brand-hover: oklch(76% 0.15 254);
+  --raw-brand-soft: oklch(30% 0.07 258);
+  --raw-brand-fg: oklch(15% 0.03 258);
+
+  --raw-accent: oklch(72% 0.17 34);
+  --raw-accent-soft: oklch(30% 0.07 34);
+
+  --raw-success: oklch(72% 0.16 158);
+  --raw-success-soft: oklch(28% 0.06 158);
+  --raw-warning: oklch(80% 0.14 80);
+  --raw-warning-soft: oklch(30% 0.06 80);
+  --raw-danger: oklch(68% 0.18 25);
+
+  --raw-shadow: 220 60% 2%;
+}
+
+@theme inline {
+  --color-bg: var(--raw-bg);
+  --color-surface: var(--raw-surface);
+  --color-surface-2: var(--raw-surface-2);
+  --color-surface-3: var(--raw-surface-3);
+  --color-line: var(--raw-border);
+  --color-line-strong: var(--raw-border-strong);
+  --color-ink: var(--raw-text);
+  --color-muted: var(--raw-text-muted);
+  --color-faint: var(--raw-text-faint);
+
+  --color-brand: var(--raw-brand);
+  --color-brand-hover: var(--raw-brand-hover);
+  --color-brand-soft: var(--raw-brand-soft);
+  --color-brand-fg: var(--raw-brand-fg);
+
+  --color-accent: var(--raw-accent);
+  --color-accent-soft: var(--raw-accent-soft);
+
+  --color-success: var(--raw-success);
+  --color-success-soft: var(--raw-success-soft);
+  --color-warning: var(--raw-warning);
+  --color-warning-soft: var(--raw-warning-soft);
+  --color-danger: var(--raw-danger);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-card: 1rem;
+
+  --shadow-soft: 0 1px 2px hsl(var(--raw-shadow) / 0.06), 0 4px 12px hsl(var(--raw-shadow) / 0.05);
+  --shadow-lift: 0 2px 4px hsl(var(--raw-shadow) / 0.07), 0 12px 28px hsl(var(--raw-shadow) / 0.1);
+
+  --animate-rise: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-brand-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Keep long URLs and product codes from blowing out narrow cards. */
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+  }
+}
+
+@layer components {
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  /* Markdown rendered from user-submitted deal descriptions and comments. */
+  .prose-deal {
+    line-height: 1.65;
+    color: var(--color-ink);
+  }
+  .prose-deal > * + * {
+    margin-top: 0.85em;
+  }
+  .prose-deal h1,
+  .prose-deal h2,
+  .prose-deal h3 {
+    font-weight: 650;
+    line-height: 1.3;
+    margin-top: 1.4em;
+  }
+  .prose-deal h1 {
+    font-size: 1.35em;
+  }
+  .prose-deal h2 {
+    font-size: 1.2em;
+  }
+  .prose-deal h3 {
+    font-size: 1.05em;
+  }
+  .prose-deal a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+  .prose-deal a:hover {
+    color: var(--color-brand-hover);
+  }
+  .prose-deal ul,
+  .prose-deal ol {
+    padding-left: 1.4em;
+  }
+  .prose-deal ul {
+    list-style: disc;
+  }
+  .prose-deal ol {
+    list-style: decimal;
+  }
+  .prose-deal li + li {
+    margin-top: 0.3em;
+  }
+  .prose-deal code {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-line);
+    border-radius: 5px;
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+    font-family: var(--font-mono);
+  }
+  .prose-deal pre {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    padding: 0.9em 1em;
+    overflow-x: auto;
+  }
+  .prose-deal pre code {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .prose-deal blockquote {
+    border-left: 3px solid var(--color-line-strong);
+    padding-left: 1em;
+    color: var(--color-muted);
+  }
+  .prose-deal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94em;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-deal th,
+  .prose-deal td {
+    border: 1px solid var(--color-line);
+    padding: 0.45em 0.7em;
+    text-align: left;
+  }
+  .prose-deal th {
+    background-color: var(--color-surface-2);
+    font-weight: 600;
+  }
+  .prose-deal img {
+    max-width: 100%;
+    border-radius: 10px;
+  }
+  .prose-deal hr {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
