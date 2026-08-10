@@ -58,10 +58,13 @@ string.
 ```bash
 npm install
 cp .env.example .env.local     # then fill in DATABASE_URL
-npm run db:push                # create the tables
+npm run build                  # creates the tables (runs migrations first)
 npm run db:seed                # optional: 45 sample deals + demo accounts
 npm run dev
 ```
+
+`npm run build` applies any pending migrations before building, so the tables
+are created for you. To do it without a build, run `npm run db:migrate`.
 
 Open http://localhost:3000.
 
@@ -73,8 +76,9 @@ If you seeded, sign in as any of the named demo accounts with the password
 | Variable | Required | What it's for |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Postgres connection string. Use Neon's **pooled** connection in production. |
-| `NEXT_PUBLIC_SITE_URL` | yes in prod | Canonical URL, used for RSS, sitemap and OG tags. |
-| `AUTH_SECRET` | recommended | Extra salt for session-token hashing. Generate with `openssl rand -base64 48`. |
+| `NEXT_PUBLIC_SITE_URL` | no | Canonical URL for RSS, sitemap and OG tags. On Vercel it falls back to the deployment URL. Set it once you have a custom domain. |
+| `AUTH_SECRET` | no | Extra salt for session-token hashing. Sessions are secure without it — the token itself is 256 bits of entropy — but set it if you like: `openssl rand -base64 48`. |
+| `SEED_DEMO_DATA` | no | Set to `true` to load the 45 sample deals on deploy, but only if the database has no deals yet. |
 | `DB_DRIVER` | no | Force `neon` or `pg` instead of inferring from the host. |
 
 ### Scripts
@@ -84,8 +88,9 @@ If you seeded, sign in as any of the named demo accounts with the password
 | `npm run dev` | Dev server |
 | `npm run build` / `npm start` | Production build and serve |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run db:push` | Push the schema straight to the database |
-| `npm run db:generate` / `db:migrate` | Versioned SQL migrations instead |
+| `npm run db:migrate` | Apply pending migrations (the build does this too) |
+| `npm run db:generate` | Generate a new migration after changing the schema |
+| `npm run db:push` | Push the schema directly, skipping migrations (dev only) |
 | `npm run db:seed` | Wipe and reload the sample dataset |
 | `npm run db:studio` | Drizzle Studio |
 
@@ -98,38 +103,45 @@ create a project — pick the `ap-southeast-2` (Sydney) region so queries don't
 cross the Pacific. From **Connection Details**, copy the **pooled** connection
 string (the host contains `-pooler`).
 
-**2. Push this repo to GitHub**, then import it in Vercel. The framework preset,
-build command and output settings are all detected automatically.
+**2. Push this repo to GitHub**, then import it in Vercel. The framework preset
+and build settings are detected automatically, and `vercel.json` pins the
+functions to Sydney (`syd1`).
 
-**3. Add environment variables** in Vercel under *Settings → Environment
-Variables*, for Production, Preview and Development:
+**3. Add one environment variable** in Vercel under *Settings → Environment
+Variables*:
 
 ```
-DATABASE_URL        = postgresql://…-pooler.ap-southeast-2.aws.neon.tech/neondb?sslmode=require
-NEXT_PUBLIC_SITE_URL= https://your-domain.com
-AUTH_SECRET         = <openssl rand -base64 48>
+DATABASE_URL = postgresql://…-pooler.ap-southeast-2.aws.neon.tech/neondb?sslmode=require
 ```
 
-> If you'd rather not copy the string by hand, add the **Neon integration** from
-> the Vercel marketplace and it will set `DATABASE_URL` for you.
+That's the only required one. `NEXT_PUBLIC_SITE_URL` falls back to the Vercel
+deployment URL, and `AUTH_SECRET` is optional — set both later if you add a
+custom domain.
 
-**4. Create the tables.** Run this once from your machine with the production
-connection string in `.env.local`:
+**4. Deploy.** That's it. The build applies the database migrations before
+compiling, so the tables and the reference data (16 categories, 14 Sydney
+areas) are created on the first deploy. Re-deploys are idempotent, and a
+database that already has tables — from an earlier `db:push`, say — is detected
+and baselined rather than clobbered.
 
-```bash
-npm run db:push
-```
+**5. Claim your admin account.** Register the first account on the live site
+and it is made an admin automatically, which unlocks the moderation controls on
+every deal and comment.
 
-**5. Deploy.** Vercel builds on push. The build itself never touches the
-database — the Drizzle client connects lazily on the first query — so a missing
-`DATABASE_URL` fails at request time with a clear message rather than breaking
-the build.
+Check `/api/health` at any point for a plain-English status of the database
+connection, the schema and the row counts.
 
-Optionally run `npm run db:seed` against production if you want the sample deals
-to start with. **It truncates every table first**, so don't run it on a database
-with real data.
+### Want the sample deals on the live site?
 
----
+Add `SEED_DEMO_DATA=true` to the Vercel environment variables and redeploy. It
+only fires when the database has no deals, so it can never overwrite real
+content.
+
+Worth knowing before you do: the sample deals and the accounts that "posted"
+them are invented. They make a new install look alive, but they are fabricated
+posts attributed to people who don't exist — fine for a private demo, misleading
+if the site is public. An empty site is a perfectly good starting point; post a
+real deal and you're away.
 
 ## How it's put together
 
@@ -156,7 +168,7 @@ the total, and re-running it is a no-op.
 **The hot ranking lives in two places, deliberately.** `hotScore()` in
 `src/lib/ranking.ts` and the SQL in `src/lib/db/sql-helpers.ts` implement the
 same formula — JS for inserts, SQL for vote updates. If you change one, change
-the other; there's a test that asserts they agree.
+the other, or the ranking will shift the first time somebody votes.
 
 **Voting never re-renders the feed.** The vote buttons hold optimistic state and
 reconcile against the score the server returns. Calling `router.refresh()` would

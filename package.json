@@ -5,7 +5,8 @@
   "description": "SydneyDeals — community-driven bargains, deals and coupons for Sydney.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/deploy-migrate.mjs && next build",
+    "build:only": "next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

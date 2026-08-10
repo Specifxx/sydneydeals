@@ -11,7 +11,7 @@ import { safeExternalUrl } from "@/lib/utils";
  * to a `javascript:` or other non-http scheme.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -23,14 +23,14 @@ export async function GET(
     .limit(1);
 
   const deal = rows[0];
-  if (!deal) return NextResponse.redirect(new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"));
+
+  // Fall back relative to the incoming request rather than a configured base —
+  // that keeps preview deployments and custom domains pointing at themselves
+  // even when NEXT_PUBLIC_SITE_URL is not set.
+  if (!deal) return NextResponse.redirect(new URL("/", request.url));
 
   const target = safeExternalUrl(deal.url);
-  if (!target) {
-    return NextResponse.redirect(
-      new URL(`/deals/${deal.slug}`, process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-    );
-  }
+  if (!target) return NextResponse.redirect(new URL(`/deals/${deal.slug}`, request.url));
 
   await db
     .update(deals)

@@ -60,6 +60,11 @@ export async function registerAction(
     };
   }
 
+  // Whoever opens the account on a brand-new install runs the place — otherwise
+  // a fresh deployment has no way to reach the moderation controls.
+  const [existingAny] = await db.select({ id: users.id }).from(users).limit(1);
+  const isFirstAccount = !existingAny;
+
   const userId = createId();
   await db.insert(users).values({
     id: userId,
@@ -68,6 +73,7 @@ export async function registerAction(
     email,
     passwordHash: await hashPassword(password),
     avatarColor: pickAvatarColor(username),
+    role: isFirstAccount ? "admin" : "member",
   });
 
   await createSession(userId);
